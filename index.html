@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>唐泽立 · AI 产品经理 | 交互式简历 × 数字分身</title>
+<meta name="description" content="唐泽立的交互式网页简历：财务出身、独立自研四个 AI/数据产品，内置可对话的 3D 卡通数字分身。Tang Zeli — AI Product Manager candidate with four self-built AI products and a talking 3D twin.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+<style>
+:root{
+  --bg:#070b14; --bg2:#0b1120; --card:#101a2ecc; --line:#1e2c47;
+  --cyan:#38e1ff; --pink:#ff4d8d; --violet:#8b7bff;
+  --txt:#e8eefb; --sub:#93a4c3; --dim:#5d6f92;
+  --grad:linear-gradient(120deg,var(--cyan),var(--violet) 55%,var(--pink));
+}
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--txt);
+  font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  overflow-x:hidden; line-height:1.7;
+}
+::selection{background:#38e1ff44}
+canvas#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- 顶栏 ---------- */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  backdrop-filter:blur(14px);background:#070b14cc;border-bottom:1px solid var(--line);
+}
+.nav-in{max-width:1120px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:14px}
+.logo{font-weight:800;font-size:17px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.nav-links{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+.nav-links a{color:var(--sub);text-decoration:none;font-size:13.5px;padding:6px 10px;border-radius:8px;transition:.2s}
+.nav-links a:hover{color:var(--cyan);background:#38e1ff14}
+.btn{
+  cursor:pointer;border:none;border-radius:10px;font-size:14px;font-weight:600;
+  padding:9px 18px;transition:.25s;font-family:inherit;
+}
+.btn-primary{background:var(--grad);color:#04101c;box-shadow:0 4px 22px #38e1ff33}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px #38e1ff55}
+.btn-ghost{background:transparent;color:var(--cyan);border:1px solid #38e1ff55}
+.btn-ghost:hover{background:#38e1ff14}
+.btn-sm{padding:6px 13px;font-size:12.5px;border-radius:8px}
+.lang-btn{min-width:52px;text-align:center}
+
+/* ---------- Hero ---------- */
+header{min-height:100vh;display:flex;align-items:center;padding:110px 0 60px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;width:100%}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--cyan);
+  border:1px solid #38e1ff44;background:#38e1ff0d;padding:5px 14px;border-radius:99px;margin-bottom:18px;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 #38e1ff66}50%{opacity:.6;box-shadow:0 0 0 6px #38e1ff00}}
+h1{font-size:clamp(38px,6vw,62px);font-weight:900;line-height:1.15;letter-spacing:1px}
+h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{color:var(--sub);font-size:17px;margin:16px 0 8px;max-width:520px}
+.typing-line{font-size:15px;color:var(--cyan);min-height:26px;margin-bottom:26px;font-family:Consolas,monospace}
+.typing-line::after{content:'▌';animation:pulse 1s infinite}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+.hero-meta{display:flex;gap:22px;margin-top:30px;color:var(--dim);font-size:13px;flex-wrap:wrap}
+.hero-meta b{color:var(--sub);font-weight:600}
+
+/* 3D 舞台 */
+.stage{
+  position:relative;height:480px;border-radius:24px;
+  background:radial-gradient(ellipse at 50% 70%,#14224a 0%,#0b1120 65%);
+  border:1px solid var(--line);overflow:hidden;
+}
+.stage::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 30% 20%,#38e1ff12,transparent 45%),radial-gradient(circle at 75% 80%,#ff4d8d10,transparent 40%);
+}
+#avatar3d{position:absolute;inset:0}
+.stage-hint{
+  position:absolute;bottom:12px;left:0;right:0;text-align:center;
+  font-size:12px;color:var(--dim);pointer-events:none;
+}
+.stage-badge{
+  position:absolute;top:14px;left:14px;font-size:12px;color:var(--cyan);
+  background:#070b14aa;border:1px solid #38e1ff33;padding:4px 12px;border-radius:99px;backdrop-filter:blur(6px);
+}
+.speech{
+  position:absolute;top:16px;right:14px;max-width:210px;
+  background:#0d1730ee;border:1px solid #38e1ff44;border-radius:14px 14px 4px 14px;
+  padding:10px 14px;font-size:13px;color:var(--txt);opacity:0;transform:translateY(-6px);
+  transition:.35s;pointer-events:none;backdrop-filter:blur(6px);
+}
+.speech.show{opacity:1;transform:none}
+
+/* ---------- 通用 section ---------- */
+section{padding:72px 0}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:34px}
+.sec-head h2{font-size:28px;font-weight:800}
+.sec-head .en{color:var(--dim);font-size:13px;letter-spacing:3px;text-transform:uppercase}
+.sec-head::before{content:'';width:5px;height:26px;border-radius:3px;background:var(--grad);align-self:center}
+.reveal{opacity:0;transform:translateY(26px);transition:.7s cubic-bezier(.2,.7,.3,1)}
+.reveal.on{opacity:1;transform:none}
+
+/* 数据高亮 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px;
+  transition:.3s;position:relative;overflow:hidden;
+}
+.stat:hover{transform:translateY(-4px);border-color:#38e1ff66;box-shadow:0 10px 34px #38e1ff1a}
+.stat .num{font-size:32px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .label{font-weight:700;margin-top:4px}
+.stat .desc{color:var(--dim);font-size:12.5px;margin-top:2px}
+
+/* AI 卖点 */
+.pitch{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.pitch-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;transition:.3s}
+.pitch-card:hover{border-color:#8b7bff66;transform:translateY(-4px)}
+.pitch-card .icon{font-size:30px}
+.pitch-card h3{font-size:16.5px;margin:10px 0 8px}
+.pitch-card p{color:var(--sub);font-size:13.5px}
+.self-review{
+  margin-top:18px;background:#8b7bff0d;border:1px solid #8b7bff33;border-radius:16px;
+  padding:20px 24px;color:var(--sub);font-size:14px;position:relative;
+}
+.self-review::before{content:'“';position:absolute;top:-6px;left:14px;font-size:44px;color:#8b7bff66;font-family:Georgia,serif}
+
+/* 时间线 */
+.timeline{position:relative;padding-left:26px}
+.timeline::before{content:'';position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--cyan),var(--violet),var(--pink))}
+.t-item{position:relative;margin-bottom:26px}
+.t-item::before{
+  content:'';position:absolute;left:-26px;top:8px;width:16px;height:16px;border-radius:50%;
+  background:var(--bg);border:3px solid var(--cyan);box-shadow:0 0 12px #38e1ff66;
+}
+.t-item.proj::before{border-color:var(--pink);box-shadow:0 0 12px #ff4d8d66}
+.t-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;transition:.3s}
+.t-card:hover{border-color:#38e1ff55}
+.t-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.t-top h3{font-size:17.5px}
+.t-role{color:var(--cyan);font-size:13.5px;margin-top:2px}
+.t-period{color:var(--dim);font-size:13px;font-family:Consolas,monospace;white-space:nowrap}
+.badge{display:inline-block;font-size:11.5px;color:#ffd166;border:1px solid #ffd16655;background:#ffd16612;padding:2px 10px;border-radius:99px;margin-left:8px;vertical-align:2px}
+.badge.cool{color:var(--cyan);border-color:#38e1ff55;background:#38e1ff12}
+.t-card ul{list-style:none;margin-top:12px}
+.t-card li{color:var(--sub);font-size:14px;padding-left:18px;position:relative;margin-bottom:6px}
+.t-card li::before{content:'▹';position:absolute;left:0;color:var(--cyan)}
+.ai-angle{
+  margin-top:12px;font-size:12.5px;color:#b9a8ff;background:#8b7bff10;
+  border:1px dashed #8b7bff44;border-radius:10px;padding:8px 12px;
+}
+
+/* 技能 */
+.skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 34px}
+.skill{margin-bottom:6px}
+.skill-top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.skill-top .tag{font-size:11px;color:var(--dim);border:1px solid var(--line);padding:1px 8px;border-radius:99px;margin-left:8px}
+.skill-top .pct{color:var(--cyan);font-family:Consolas,monospace;font-size:13px}
+.bar{height:8px;border-radius:99px;background:#16223c;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--grad);transition:width 1.2s cubic-bezier(.2,.7,.3,1)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.chip{font-size:13px;color:var(--sub);border:1px solid var(--line);background:var(--card);padding:7px 16px;border-radius:99px;transition:.25s}
+.chip:hover{color:var(--cyan);border-color:#38e1ff66;transform:translateY(-2px)}
+.chip.gold{color:#ffd166;border-color:#ffd16644}
+
+/* 联系 */
+.contact-card{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;padding:34px;
+  text-align:center;position:relative;overflow:hidden;
+}
+.contact-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--grad)}
+.contact-rows{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.c-row{
+  display:flex;align-items:center;gap:10px;background:#0b1326;border:1px solid var(--line);
+  padding:12px 20px;border-radius:12px;font-size:15px;font-family:Consolas,monospace;
+}
+.copy-btn{cursor:pointer;background:none;border:none;color:var(--cyan);font-size:13px;font-family:inherit}
+footer{text-align:center;color:var(--dim);font-size:12.5px;padding:34px 0 110px;border-top:1px solid var(--line)}
+
+/* ---------- 聊天面板 ---------- */
+.chat-fab{
+  position:fixed;right:26px;bottom:26px;z-index:60;width:62px;height:62px;border-radius:50%;
+  background:var(--grad);border:none;cursor:pointer;font-size:27px;
+  box-shadow:0 8px 30px #38e1ff55;transition:.3s;display:flex;align-items:center;justify-content:center;
+}
+.chat-fab:hover{transform:scale(1.08)}
+.chat-fab .ping{position:absolute;top:-3px;right:-3px;background:var(--pink);color:#fff;font-size:10px;padding:2px 7px;border-radius:99px;font-weight:700}
+.chat-panel{
+  position:fixed;right:26px;bottom:102px;z-index:60;width:min(400px,calc(100vw - 32px));
+  height:min(560px,calc(100vh - 140px));display:flex;flex-direction:column;
+  background:#0b1224f2;border:1px solid #2a3b60;border-radius:20px;overflow:hidden;
+  backdrop-filter:blur(18px);box-shadow:0 24px 70px #00000088;
+  opacity:0;pointer-events:none;transform:translateY(18px) scale(.97);transition:.3s;
+}
+.chat-panel.open{opacity:1;pointer-events:auto;transform:none}
+.chat-head{display:flex;align-items:center;gap:11px;padding:14px 16px;border-bottom:1px solid var(--line);background:#0d1730}
+.chat-head img{width:38px;height:38px;border-radius:50%;border:2px solid #38e1ff66}
+.chat-head .t{font-weight:700;font-size:14.5px}
+.chat-head .s{font-size:11.5px;color:var(--cyan)}
+.chat-head .s.off{color:var(--dim)}
+.chat-head .sp{margin-left:auto;display:flex;gap:6px}
+.icon-btn{background:none;border:1px solid var(--line);color:var(--sub);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:14px;transition:.2s}
+.icon-btn:hover{color:var(--cyan);border-color:#38e1ff55}
+.chat-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.chat-body::-webkit-scrollbar{width:5px}
+.chat-body::-webkit-scrollbar-thumb{background:#243456;border-radius:99px}
+.msg{max-width:86%;padding:10px 14px;border-radius:14px;font-size:13.8px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.msg.bot{align-self:flex-start;background:#131f3a;border:1px solid #223355;border-radius:4px 14px 14px 14px}
+.msg.user{align-self:flex-end;background:linear-gradient(120deg,#1b4b63,#28346b);border-radius:14px 4px 14px 14px}
+.msg.err{align-self:flex-start;background:#3a1420;border:1px solid #ff4d8d44;color:#ffb3cd;font-size:12.5px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 10px}
+.quick button{
+  font-size:12px;color:var(--cyan);background:#38e1ff0d;border:1px solid #38e1ff33;
+  padding:5px 12px;border-radius:99px;cursor:pointer;transition:.2s;font-family:inherit;
+}
+.quick button:hover{background:#38e1ff22}
+.chat-input{display:flex;gap:9px;padding:12px 14px;border-top:1px solid var(--line);background:#0d1730}
+.chat-input textarea{
+  flex:1;resize:none;background:#0a1122;border:1px solid var(--line);border-radius:11px;
+  color:var(--txt);padding:10px 13px;font-size:13.8px;font-family:inherit;height:44px;outline:none;
+}
+.chat-input textarea:focus{border-color:#38e1ff66}
+.send-btn{width:44px;height:44px;border-radius:11px;border:none;background:var(--grad);cursor:pointer;font-size:17px;color:#04101c;flex-shrink:0}
+.send-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* 设置弹层 */
+.modal-mask{position:fixed;inset:0;z-index:70;background:#04070ecc;backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
+.modal-mask.open{display:flex}
+.modal{width:min(430px,100%);background:#0d1528;border:1px solid #2a3b60;border-radius:18px;padding:26px}
+.modal h3{font-size:17px;margin-bottom:4px}
+.modal .hint{font-size:12px;color:var(--dim);margin-bottom:18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12.5px;color:var(--sub);margin-bottom:6px}
+.field input,.field select{
+  width:100%;background:#0a1122;border:1px solid var(--line);border-radius:10px;color:var(--txt);
+  padding:10px 12px;font-size:13.5px;font-family:inherit;outline:none;
+}
+.field input:focus,.field select:focus{border-color:#38e1ff66}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.privacy-note{font-size:11.5px;color:var(--dim);background:#38e1ff08;border:1px solid #38e1ff22;border-radius:10px;padding:9px 12px;margin-top:4px}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:36px;transform:translateX(-50%) translateY(20px);z-index:80;
+  background:#0d1730ee;border:1px solid #38e1ff55;color:var(--txt);font-size:13.5px;
+  padding:10px 22px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;backdrop-filter:blur(8px);
+}
+#toast.show{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:26px}
+  .stage{height:400px;order:-1}
+  header{padding-top:90px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .pitch{grid-template-columns:1fr}
+  .skills-grid{grid-template-columns:1fr}
+  .nav-links{display:none}
+}
+@media print{
+  nav,.chat-fab,.chat-panel,.stage-hint,#stars,.hero-btns,.modal-mask{display:none!important}
+  body{background:#fff;color:#111}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<nav>
+  <div class="nav-in">
+    <span class="logo" id="logo-txt">唐泽立 · TANG ZELI</span>
+    <div class="nav-links" id="nav-links"></div>
+    <button class="btn btn-ghost btn-sm lang-btn" id="btn-lang" title="Switch language">EN</button>
+    <button class="btn btn-ghost btn-sm" id="btn-print">🖨 打印版</button>
+  </div>
+</nav>
+
+<div class="wrap">
+<header>
+  <div class="hero">
+    <div>
+      <span class="hero-tag"><span class="dot"></span><span id="hero-tag-txt"></span></span>
+      <h1><span id="hero-hello"></span><br><span class="grad" id="hero-name"></span></h1>
+      <p class="hero-sub" id="hero-sub"></p>
+      <div class="typing-line" id="typing"></div>
+      <div class="hero-btns">
+        <button class="btn btn-primary" id="btn-chat-hero"></button>
+        <button class="btn btn-ghost" id="btn-contact-hero"></button>
+      </div>
+      <div class="hero-meta">
+        <span id="meta-edu"></span><span id="meta-loc"></span><span id="meta-award"></span>
+      </div>
+    </div>
+    <div class="stage">
+      <div id="avatar3d"></div>
+      <span class="stage-badge" id="stage-badge"></span>
+      <div class="speech" id="speech"></div>
+      <div class="stage-hint" id="stage-hint"></div>
+    </div>
+  </div>
+</header>
+
+<section id="about">
+  <div class="sec-head reveal"><h2 id="h-stats"></h2><span class="en">Highlights</span></div>
+  <div class="stats" id="stats"></div>
+</section>
+
+<section id="why-ai">
+  <div class="sec-head reveal"><h2 id="h-why"></h2><span class="en">Why Me</span></div>
+  <div class="pitch" id="pitch"></div>
+  <div class="self-review reveal" id="self-review"></div>
+</section>
+
+<section id="projects">
+  <div class="sec-head reveal"><h2 id="h-proj"></h2><span class="en">Projects</span></div>
+  <div class="timeline" id="proj-list"></div>
+</section>
+
+<section id="exp">
+  <div class="sec-head reveal"><h2 id="h-exp"></h2><span class="en">Experience</span></div>
+  <div class="timeline" id="exp-list"></div>
+  <div class="sec-head reveal" style="margin-top:44px"><h2 id="h-campus"></h2><span class="en">Campus</span></div>
+  <div class="timeline" id="campus-list"></div>
+</section>
+
+<section id="edu">
+  <div class="sec-head reveal"><h2 id="h-edu"></h2><span class="en">Education</span></div>
+  <div class="timeline" id="edu-list"></div>
+</section>
+
+<section id="skills">
+  <div class="sec-head reveal"><h2 id="h-skills"></h2><span class="en">Skills</span></div>
+  <div class="skills-grid reveal" id="skill-bars"></div>
+  <div class="chips reveal" id="cert-chips"></div>
+</section>
+
+<section id="contact">
+  <div class="sec-head reveal"><h2 id="h-contact"></h2><span class="en">Contact</span></div>
+  <div class="contact-card reveal">
+    <p style="color:var(--sub);font-size:15px" id="contact-lead"></p>
+    <div style="margin-top:18px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" id="btn-reveal"></button>
+      <button class="btn btn-ghost" id="btn-chat-contact"></button>
+    </div>
+    <div class="contact-rows" id="contact-rows" hidden>
+      <div class="c-row">📱 <span id="phone-txt"></span><button class="copy-btn" data-copy="phone"></button></div>
+      <div class="c-row">✉️ <span id="email-txt"></span><button class="copy-btn" data-copy="email"></button></div>
+    </div>
+    <p style="color:var(--dim);font-size:12px;margin-top:16px" id="privacy-line"></p>
+  </div>
+</section>
+
+<footer id="footer-txt"></footer>
+</div>
+
+<!-- 聊天 -->
+<button class="chat-fab" id="chat-fab" title="Chat">🤖<span class="ping" id="fab-ping">聊</span></button>
+<div class="chat-panel" id="chat-panel">
+  <div class="chat-head">
+    <img src="assets/avatar_blue.png" alt="Tang Zeli">
+    <div>
+      <div class="t" id="chat-title"></div>
+      <div class="s off" id="chat-status"></div>
+    </div>
+    <div class="sp">
+      <button class="icon-btn" id="btn-settings" title="Settings">⚙</button>
+      <button class="icon-btn" id="btn-close-chat" title="Close">✕</button>
+    </div>
+  </div>
+  <div class="chat-body" id="chat-body"></div>
+  <div class="quick" id="quick"></div>
+  <div class="chat-input">
+    <textarea id="chat-text"></textarea>
+    <button class="send-btn" id="btn-send">➤</button>
+  </div>
+</div>
+
+<!-- 设置 -->
+<div class="modal-mask" id="settings-mask">
+  <div class="modal">
+    <h3 id="set-title"></h3>
+    <p class="hint" id="set-hint"></p>
+    <div class="field">
+      <label id="lb-provider"></label>
+      <select id="cfg-provider">
+        <option value="deepseek">DeepSeek</option>
+        <option value="dashscope">通义千问 Qwen</option>
+        <option value="ark">火山方舟 Volcano Ark</option>
+        <option value="openai">OpenAI</option>
+        <option value="custom">Custom</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>API Key</label>
+      <input type="password" id="cfg-key" placeholder="sk-..." autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Base URL</label>
+      <input type="text" id="cfg-base" placeholder="https://api.deepseek.com">
+    </div>
+    <div class="field">
+      <label id="lb-model"></label>
+      <input type="text" id="cfg-model" placeholder="deepseek-chat">
+    </div>
+    <div class="privacy-note" id="set-privacy"></div>
+    <div class="modal-btns">
+      <button class="btn btn-ghost btn-sm" id="btn-clear-cfg"></button>
+      <button class="btn btn-ghost btn-sm" id="btn-cancel-cfg"></button>
+      <button class="btn btn-primary btn-sm" id="btn-save-cfg"></button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+import { RESUME, UI } from './js/data.js';
+import { createAvatar } from './js/avatar3d.js';
+import { PRESETS, loadCfg, saveCfg, localAnswer, streamChat } from './js/chat.js';
+
+const $ = s => document.querySelector(s);
+let lang = localStorage.getItem('tzl_lang') || 'zh';
+const T = v => (v && typeof v === 'object' && 'zh' in v) ? (v[lang] ?? v.zh) : v;
+
+const toastEl = $('#toast');
+let toastTimer;
+function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(()=>toastEl.classList.remove('show'), 2200); }
+
+/* ---------- 星空背景 ---------- */
+(() => {
+  const c = $('#stars'), ctx = c.getContext('2d');
+  let stars = [];
+  function rs(){ c.width = innerWidth; c.height = innerHeight;
+    stars = Array.from({length: Math.min(140, innerWidth/9)}, () => ({
+      x: Math.random()*c.width, y: Math.random()*c.height,
+      r: Math.random()*1.4+.3, s: Math.random()*.35+.06, p: Math.random()*Math.PI*2 }));
+  }
+  rs(); addEventListener('resize', rs);
+  (function loop(t){
+    ctx.clearRect(0,0,c.width,c.height);
+    for (const st of stars){
+      st.y -= st.s; if (st.y < -4) st.y = c.height+4;
+      const a = .25 + Math.abs(Math.sin(t/1400 + st.p))*.55;
+      ctx.fillStyle = `rgba(140,190,255,${a})`;
+      ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 7); ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  })(0);
+})();
+
+/* ---------- 打字机（随语言重置） ---------- */
+let typingState = { li: 0, ci: 0, del: false, timer: 0 };
+function startTyping(){
+  clearTimeout(typingState.timer);
+  typingState = { li: 0, ci: 0, del: false, timer: 0 };
+  const el = $('#typing');
+  (function step(){
+    const lines = UI.typingLines.map(T);
+    const line = lines[typingState.li % lines.length];
+    el.textContent = line.slice(0, typingState.ci);
+    if (!typingState.del){
+      typingState.ci++;
+      if (typingState.ci > line.length){ typingState.del = true; typingState.timer = setTimeout(step, 1800); return; }
+    } else {
+      typingState.ci--;
+      if (typingState.ci === 0){ typingState.del = false; typingState.li++; }
+    }
+    typingState.timer = setTimeout(step, typingState.del ? 16 : 55);
+  })();
+}
+
+/* ---------- 渲染（可重复调用以切换语言） ---------- */
+function tItem(x, showAngle, isProj){
+  const badge = T(x.badge);
+  return `<div class="t-item reveal${isProj?' proj':''}"><div class="t-card">
+    <div class="t-top"><div><h3>${T(x.org)}${badge?`<span class="badge${isProj?' cool':''}">${isProj?'⚡':'🏅'} ${badge}</span>`:''}</h3>
+    <div class="t-role">${T(x.role)}</div></div><span class="t-period">${T(x.period)}</span></div>
+    <ul>${x.points.map(p=>`<li>${T(p)}</li>`).join('')}</ul>
+    ${showAngle && x.aiAngle ? `<div class="ai-angle">🤖 ${T(x.aiAngle)}</div>`:''}
+  </div></div>`;
+}
+
+let io;
+function renderAll(){
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = lang === 'zh'
+    ? '唐泽立 · AI 产品经理 | 交互式简历 × 数字分身'
+    : 'Tang Zeli · AI Product Manager | Interactive Resume × Digital Twin';
+  $('#btn-lang').textContent = lang === 'zh' ? 'EN' : '中文';
+  $('#logo-txt').textContent = lang === 'zh' ? '唐泽立 · TANG ZELI' : 'TANG ZELI · 唐泽立';
+  $('#nav-links').innerHTML = UI.nav.map(n=>`<a href="#${n.id}">${T(n.t)}</a>`).join('');
+  $('#btn-print').textContent = T(UI.btnPrint);
+  $('#hero-tag-txt').textContent = T(UI.heroTag);
+  $('#hero-hello').textContent = T(UI.heroHello);
+  $('#hero-name').textContent = T(RESUME.name);
+  $('#hero-sub').textContent = T(UI.heroSub);
+  $('#btn-chat-hero').textContent = T(UI.btnChat);
+  $('#btn-contact-hero').textContent = T(UI.btnContact);
+  $('#meta-edu').innerHTML = T(UI.metaEdu);
+  $('#meta-loc').innerHTML = T(UI.metaLoc);
+  $('#meta-award').innerHTML = T(UI.metaAward);
+  $('#stage-badge').textContent = T(UI.stageBadge);
+  $('#stage-hint').textContent = T(UI.stageHint);
+
+  $('#h-stats').textContent = T(UI.secStats);
+  $('#h-why').textContent = T(UI.secWhy);
+  $('#h-proj').textContent = T(UI.secProjects);
+  $('#h-exp').textContent = T(UI.secExp);
+  $('#h-campus').textContent = T(UI.secCampus);
+  $('#h-edu').textContent = T(UI.secEdu);
+  $('#h-skills').textContent = T(UI.secSkills);
+  $('#h-contact').textContent = T(UI.secContact);
+
+  $('#stats').innerHTML = RESUME.highlights.map(h => `
+    <div class="stat reveal"><div class="num">${h.num}</div>
+    <div class="label">${T(h.label)}</div><div class="desc">${T(h.desc)}</div></div>`).join('');
+  $('#pitch').innerHTML = RESUME.aiPitch.map(p => `
+    <div class="pitch-card reveal"><div class="icon">${p.icon}</div><h3>${T(p.title)}</h3><p>${T(p.text)}</p></div>`).join('');
+  $('#self-review').textContent = T(RESUME.selfReview);
+
+  $('#proj-list').innerHTML = RESUME.projects.map(x=>tItem(x,true,true)).join('');
+  $('#exp-list').innerHTML = RESUME.experience.map(x=>tItem(x,true,false)).join('');
+  $('#campus-list').innerHTML = RESUME.campus.map(x=>tItem(x,true,false)).join('');
+  $('#edu-list').innerHTML = RESUME.education.map(e=>tItem({
+    org:e.school, role:{ zh:`${e.degree.zh} · ${e.college.zh}`, en:`${e.degree.en} · ${e.college.en}` },
+    period:e.period, points:e.points, badge:null },false,false)).join('');
+
+  $('#skill-bars').innerHTML = RESUME.skills.map(s=>`
+    <div class="skill"><div class="skill-top"><span>${T(s.name)}<span class="tag">${T(s.tag)}</span></span>
+    <span class="pct">${s.level}%</span></div><div class="bar"><i data-w="${s.level}"></i></div></div>`).join('');
+  $('#cert-chips').innerHTML =
+    RESUME.certs.map(c=>`<span class="chip">📜 ${T(c)}</span>`).join('') +
+    RESUME.awards.map(a=>`<span class="chip gold">🏆 ${T(a)}</span>`).join('');
+
+  $('#contact-lead').textContent = T(UI.contactLead);
+  $('#btn-reveal').textContent = revealed ? T(UI.btnRevealed) : T(UI.btnReveal);
+  $('#btn-chat-contact').textContent = T(UI.btnAskTwin);
+  $('#privacy-line').textContent = T(UI.privacyLine);
+  document.querySelectorAll('.copy-btn').forEach(b => b.textContent = T(UI.copy));
+  $('#footer-txt').textContent = T(UI.footer);
+
+  $('#chat-title').textContent = T(UI.chatTitle);
+  $('#chat-text').placeholder = T(UI.chatPlaceholder);
+  $('#fab-ping').textContent = lang === 'zh' ? '聊' : 'Hi';
+  refreshStatus();
+  $('#quick').innerHTML = UI.quickQs.map(q=>`<button>${T(q)}</button>`).join('');
+  $('#quick').querySelectorAll('button').forEach(b => b.onclick = () => send(b.textContent));
+
+  // 设置弹层文案
+  $('#set-title').textContent = T(UI.settings.title);
+  $('#set-hint').textContent = T(UI.settings.hint);
+  $('#lb-provider').textContent = T(UI.settings.provider);
+  $('#lb-model').textContent = T(UI.settings.model);
+  $('#set-privacy').textContent = T(UI.settings.privacy);
+  $('#btn-clear-cfg').textContent = T(UI.settings.clear);
+  $('#btn-cancel-cfg').textContent = T(UI.settings.cancel);
+  $('#btn-save-cfg').textContent = T(UI.settings.save);
+
+  // 重新挂滚动显现
+  if (io) io.disconnect();
+  io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('on');
+    e.target.querySelectorAll('.bar i').forEach(b => b.style.width = b.dataset.w + '%');
+    io.unobserve(e.target);
+  }), { threshold: .12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  startTyping();
+}
+
+/* ---------- 3D 分身 ---------- */
+const speechEl = $('#speech');
+let speechTimer;
+function say(txt, ms=3200){
+  speechEl.textContent = txt; speechEl.classList.add('show');
+  clearTimeout(speechTimer); speechTimer = setTimeout(()=>speechEl.classList.remove('show'), ms);
+}
+let tapIdx = 0;
+const avatar = createAvatar($('#avatar3d'), {
+  onTap(){
+    avatar.wave(); avatar.spinOnce();
+    const lines = UI.tapLines.map(T);
+    say(lines[tapIdx++ % lines.length]);
+  }
+});
+setTimeout(()=>{ avatar.wave(2); say(T(UI.welcomeSpeech), 3600); }, 900);
+
+/* ---------- 联系方式 ---------- */
+let revealed = false;
+function revealContact(scroll){
+  if (!revealed){
+    revealed = true;
+    $('#phone-txt').textContent = RESUME.contact.phone;
+    $('#email-txt').textContent = RESUME.contact.email;
+    $('#contact-rows').hidden = false;
+    $('#btn-reveal').textContent = T(UI.btnRevealed);
+    toast(T(UI.revealToast));
+  }
+  if (scroll) $('#contact').scrollIntoView({behavior:'smooth'});
+}
+$('#btn-reveal').onclick = () => revealContact(false);
+$('#btn-contact-hero').onclick = () => revealContact(true);
+document.querySelectorAll('.copy-btn').forEach(b => b.onclick = async () => {
+  const v = RESUME.contact[b.dataset.copy];
+  try { await navigator.clipboard.writeText(v); toast(T(UI.copied) + v); }
+  catch { toast(T(UI.copyFail)); }
+});
+
+/* ---------- 聊天 ---------- */
+const panel = $('#chat-panel'), body = $('#chat-body'), input = $('#chat-text');
+const statusEl = $('#chat-status');
+let cfg = loadCfg();
+let history = [];
+let busy = false, aborter = null;
+
+function refreshStatus(){
+  if (cfg.key){
+    statusEl.textContent = '● ' + (PRESETS[cfg.provider]?.label || 'LLM') + T(UI.chatOnline);
+    statusEl.classList.remove('off');
+  } else {
+    statusEl.textContent = T(UI.chatOffline);
+    statusEl.classList.add('off');
+  }
+}
+
+function addMsg(cls, text){
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls; d.textContent = text;
+  body.appendChild(d); body.scrollTop = body.scrollHeight;
+  return d;
+}
+function openChat(){
+  panel.classList.add('open');
+  $('#chat-fab').style.display = 'none';
+  if (!body.children.length){
+    addMsg('bot', T(UI.chatGreeting) + '\n' + (cfg.key ? T(UI.chatGreetOn) : T(UI.chatGreetOff)));
+    avatar.wave();
+  }
+  input.focus();
+}
+function closeChat(){ panel.classList.remove('open'); $('#chat-fab').style.display = 'flex'; }
+$('#chat-fab').onclick = openChat;
+$('#btn-chat-hero').onclick = openChat;
+$('#btn-chat-contact').onclick = openChat;
+$('#btn-close-chat').onclick = closeChat;
+
+async function send(text){
+  text = (text ?? input.value).trim();
+  if (!text || busy) return;
+  input.value = '';
+  addMsg('user', text);
+  history.push({ role:'user', content:text });
+  if (history.length > 16) history = history.slice(-16);
+  busy = true; $('#btn-send').disabled = true;
+  avatar.setTalking(true);
+
+  if (!cfg.key){
+    const ans = localAnswer(text, lang);
+    const d = addMsg('bot', '');
+    for (let i = 0; i <= ans.length; i += 2){
+      d.textContent = ans.slice(0, i); body.scrollTop = body.scrollHeight;
+      await new Promise(r=>setTimeout(r, 14));
+    }
+    history.push({ role:'assistant', content:ans });
+  } else {
+    const d = addMsg('bot', '…');
+    let acc = '';
+    aborter = new AbortController();
+    try {
+      for await (const delta of streamChat(history, cfg, aborter.signal, lang)){
+        acc += delta; d.textContent = acc; body.scrollTop = body.scrollHeight;
+      }
+      if (!acc) d.textContent = T(UI.errEmpty);
+      history.push({ role:'assistant', content:acc });
+    } catch (err){
+      d.remove();
+      if (err.name === 'AbortError'){ addMsg('err', T(UI.errStopped)); }
+      else if (String(err.message).includes('Failed to fetch')){
+        addMsg('err', T(UI.errFetch) + localAnswer(text, lang));
+      } else {
+        addMsg('err', T(UI.errCall) + err.message + T(UI.errCallCheck));
+      }
+    }
+  }
+  avatar.setTalking(false);
+  busy = false; $('#btn-send').disabled = false;
+  input.focus();
+}
+$('#btn-send').onclick = () => send();
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); send(); }
+});
+
+/* ---------- 语言切换 ---------- */
+$('#btn-lang').onclick = () => {
+  lang = lang === 'zh' ? 'en' : 'zh';
+  localStorage.setItem('tzl_lang', lang);
+  renderAll();
+  say(lang === 'zh' ? '已切换为中文版 🇨🇳' : 'Switched to English 🌏', 2600);
+};
+
+/* ---------- 打印 ---------- */
+$('#btn-print').onclick = () => window.print();
+
+/* ---------- 设置 ---------- */
+const mask = $('#settings-mask');
+function fillPreset(p){
+  const pr = PRESETS[p];
+  $('#cfg-base').value = pr.base; $('#cfg-model').value = pr.model;
+  $('#cfg-base').disabled = $('#cfg-model').disabled = (p !== 'custom' && p !== 'ark');
+}
+$('#btn-settings').onclick = () => {
+  $('#cfg-provider').value = cfg.provider || 'deepseek';
+  $('#cfg-key').value = cfg.key || '';
+  fillPreset(cfg.provider || 'deepseek');
+  if (cfg.base) $('#cfg-base').value = cfg.base;
+  if (cfg.model) $('#cfg-model').value = cfg.model;
+  mask.classList.add('open');
+};
+$('#cfg-provider').onchange = e => fillPreset(e.target.value);
+$('#btn-cancel-cfg').onclick = () => mask.classList.remove('open');
+mask.onclick = e => { if (e.target === mask) mask.classList.remove('open'); };
+$('#btn-save-cfg').onclick = () => {
+  cfg = {
+    provider: $('#cfg-provider').value,
+    key: $('#cfg-key').value.trim(),
+    base: $('#cfg-base').value.trim(),
+    model: $('#cfg-model').value.trim(),
+  };
+  saveCfg(cfg); refreshStatus(); mask.classList.remove('open');
+  toast(cfg.key ? T(UI.settings.savedOn) : T(UI.settings.savedOff));
+  if (cfg.key) say(T(UI.upgradedSpeech), 3200);
+};
+$('#btn-clear-cfg').onclick = () => {
+  localStorage.removeItem('tzl_avatar_llm_cfg'); cfg = {};
+  $('#cfg-key').value = ''; refreshStatus(); toast(T(UI.settings.cleared));
+};
+
+/* ---------- 启动 ---------- */
+renderAll();
+</script>
+</body>
+</html>
